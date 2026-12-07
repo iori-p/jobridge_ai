@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>てすと用</title>
+</head>
+<body>
+    <!-- ユーザー入力 -->
+    <form method="post">
+        <input name="question" value="{{ question or '' }}" type="text" placeholder="質問を入力してください">
+        <button type="submit">送信</button>
+    </form>
+    <!-- AI返答 -->
+    {% if answer %}
+        <p>{{ answer }}</p>
+    {% endif %}
+    {{ test }}
+</body>
+</html>
