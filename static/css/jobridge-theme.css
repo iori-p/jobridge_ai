@@ -1,0 +1,393 @@
+/* =========================================================
+   jobridge-theme.css
+   ジョブリッジ共通レイアウト・ブランドテーマ
+   ========================================================= */
+:root {
+    --jb-main: #FF8B20;
+    --jb-main-dark: #D97200;
+    --jb-main-light: #FFF5E4;
+    --jb-accent: #5C4433;
+    --jb-point: #78B833;
+    --jb-point-light: #EEF7E3;
+    --jb-bg: #FDFDFD;
+    --jb-surface: #FFFFFF;
+    --jb-text: #332B24;
+    --jb-text-muted: #75675B;
+    --jb-border: #E8DEC8;
+    --jb-radius-sm: 10px;
+    --jb-radius-md: 14px;
+    --jb-radius-lg: 20px;
+    --jb-radius-pill: 999px;
+    --jb-shadow-soft: 0 2px 8px rgba(92, 68, 51, 0.06);
+    --radius-btn: 50px;
+    --container: 1200px;
+
+    /* 既存クラス名との互換エイリアス */
+    --color-main: var(--jb-main);
+    --color-main-dark: var(--jb-main-dark);
+    --color-main-light: var(--jb-main-light);
+    --color-accent: var(--jb-accent);
+    --color-point: var(--jb-point);
+    --color-bg: var(--jb-bg);
+    --color-surface: var(--jb-surface);
+    --color-text: var(--jb-text);
+    --color-border: var(--jb-border);
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+body {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    font-family: 'Noto Sans JP', '游ゴシック体', 'Yu Gothic', YuGothic, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 1.8;
+    letter-spacing: .2px;
+    color: var(--jb-text);
+    background: var(--jb-bg);
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: var(--jb-main);
+    text-decoration: none;
+}
+
+a:hover {
+    opacity: .8;
+}
+
+ul,
+ol {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* コンテナ */
+.l-container {
+    width: 100%;
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 0 16px;
+}
+.l-content {
+    flex: 1;
+    padding-block: 24px 48px;
+}
+
+/* ヘッダー */
+.l-header {
+    background: var(--jb-surface);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .06);
+}
+
+.l-header__bar {
+    background: var(--jb-main);
+    color: #fff;
+    font-size: 11px;
+}
+
+.l-header__inner {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-height: 64px;
+    position: relative;
+}
+
+.l-header__barInner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 30px;
+    overflow: hidden;
+}
+
+.c-catchphrase {
+    flex: 1;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.l-header__logo {
+    flex: 0 0 auto;
+    line-height: 0;
+}
+
+.l-header__logo img {
+    height: 50px;
+    width: auto;
+}
+
+.gnav {
+    margin-left: auto;
+}
+
+.gnav ul {
+    display: flex;
+    gap: 4px;
+}
+
+.gnav a {
+    display: block;
+    padding: 20px 14px;
+    font-size: .9rem;
+    color: var(--jb-text);
+    position: relative;
+}
+
+.gnav a:hover {
+    color: var(--jb-main);
+    opacity: 1;
+}
+
+.nav-toggle,
+.nav-toggle-btn {
+    display: none;
+}
+
+.l-header__cta {
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.c-header-cta-btn {
+    display: inline-block;
+    background: var(--jb-main);
+    color: #fff !important;
+    padding: .55em 1.2em;
+    border-radius: var(--radius-btn);
+    font-size: .85rem;
+    font-weight: 500;
+    white-space: nowrap;
+    line-height: 1;
+}
+
+.c-header-cta-btn:hover {
+    background: var(--jb-main-dark);
+    opacity: 1;
+}
+
+/* パンくずリスト */
+.p-breadcrumb {
+    background: #f7f7f7;
+    font-size: 12px;
+}
+
+.p-breadcrumb__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+.p-breadcrumb__list li+li::before {
+    content: "›";
+    margin: 0 .6em;
+    color: #999;
+}
+
+.p-breadcrumb__list a {
+    color: #555;
+}
+
+/* メイン領域 */
+.l-content {
+    padding-block: 24px 48px;
+}
+
+.l-mainContent {
+    width: 100%;
+}
+
+/* フッター */
+.l-footer {
+    background: #fafafa;
+    border-top: 3px solid var(--jb-main);
+    color: var(--jb-text);
+}
+
+.l-footer__inner {
+    padding-block: 2.5rem 1rem;
+}
+
+.w-footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+}
+
+.footer-contact-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--jb-main);
+    border-bottom: 2px solid var(--jb-main);
+    padding-bottom: .3em;
+    margin: 0 0 1em;
+}
+
+.footer-tel-num a {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--jb-main);
+}
+
+.footer-tel-hours {
+    font-size: .8rem;
+    color: #888;
+    margin: .2rem 0 0;
+}
+
+.footer-form-link {
+    background: var(--jb-main);
+}
+
+.footer-line-link {
+    background: #06C755;
+    font-weight: 700;
+}
+
+.footer-form-link,
+.footer-line-link {
+    display: block;
+    color: #fff;
+    text-align: center;
+    padding: .7em;
+    border-radius: 50px;
+    margin: .5em 0;
+    font-size: .9rem;
+    transition: background-color .2s;
+}
+
+.footer-nav-wrap {
+    padding-top: .5rem;
+}
+
+.footer-nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+}
+
+.footer-nav-list li a {
+    font-size: .875rem;
+    color: var(--jb-text);
+    display: flex;
+    align-items: center;
+    gap: .4em;
+}
+
+.footer-nav-list li a::before {
+    content: '›';
+    color: var(--jb-main);
+    font-size: 1.1em;
+}
+
+.copyright {
+    margin: 1.5rem 0 0;
+    font-size: .8rem;
+    color: #888;
+    text-align: center;
+}
+
+@media (max-width: 959px) {
+    .l-header__bar {
+        display: none;
+    }
+
+    .l-header__inner {
+        min-height: 56px;
+        gap: 10px;
+    }
+
+    .l-header__logo img {
+        height: 38px;
+    }
+
+    .l-header__cta {
+        margin-left: auto;
+    }
+
+    .c-header-cta-btn {
+        font-size: .75rem;
+        padding: .5em .9em;
+    }
+
+    .nav-toggle {
+        display: block;
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+        pointer-events: none;
+    }
+
+    .nav-toggle-btn {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 5px;
+        width: 40px;
+        height: 40px;
+        padding: 8px;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .nav-toggle-btn span {
+        display: block;
+        height: 2px;
+        background: var(--jb-text);
+        border-radius: 2px;
+        transition: transform .2s, opacity .2s;
+    }
+
+    .gnav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        margin: 0;
+        background: var(--jb-surface);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, .08);
+        border-top: 1px solid var(--jb-border);
+    }
+
+    .nav-toggle:checked ~ .gnav {
+        display: block;
+    }
+
+    .gnav ul {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .gnav a {
+        padding: 14px 20px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .w-footer {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+}

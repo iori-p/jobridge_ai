@@ -2,13 +2,17 @@ from flask import Flask, render_template, request
 from pathlib import Path
 # FAQ検索クラス
 from faq_search import FaqSearcher
-
+# プロジェクトルート
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 # テンプレートフォルダまでのパス
-app = Flask(__name__, template_folder="../templates")
-# データベース名
+app = Flask(
+    __name__,
+    template_folder=str(PROJECT_ROOT / "templates"),
+    static_folder=str(PROJECT_ROOT / "static"),
+)
+# データベースのパス
 DB_NAME = "faq.db"
-# パス
-DB_PATH = Path(__file__).resolve().parent.parent / DB_NAME
+DB_PATH = PROJECT_ROOT / DB_NAME
 
 ##########################################
 # 画面表示とメイン動作

@@ -1,20 +1,164 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>てすと用</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Q&amp;A相談 | ジョブリッジ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/jobridge-theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/chat-ui.css') }}">
 </head>
-<body>
-    <!-- ユーザー入力 -->
-    <form method="post">
-        <input name="question" value="{{ question or '' }}" type="text" placeholder="質問を入力してください">
-        <button type="submit">送信</button>
-    </form>
-    <!-- AI返答 -->
-    {% if answer %}
-        <p>{{ answer }}</p>
-    {% endif %}
-    {{ test }}
+<body class="is-sub">
+  <!-- ジョブリッジ共通ヘッダー -->
+  <header class="l-header">
+    <div class="l-header__bar">
+      <div class="l-container l-header__barInner">
+        <p class="c-catchphrase">わたしたちは障がいをお持ちの方が「学ぶ場所（就労移行支援）」を提供し、自立した社会生活や長期就労に向けて支援に取り組んでいます。</p>
+      </div>
+    </div>
+    <div class="l-container l-header__inner">
+      <div class="l-header__logo">
+        <a href="https://jobridge.info/" title="ジョブリッジ" rel="home">
+          <img src="{{ url_for('static', filename='images/job-logo.svg') }}" alt="ジョブリッジ" width="277" height="51">
+        </a>
+      </div>
+      <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="メニューを開く">
+      <label for="nav-toggle" class="nav-toggle-btn" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </label>
+      <nav class="gnav" aria-label="メインメニュー">
+        <ul>
+          <li><a href="https://jobridge.info/">ホーム</a></li>
+          <li><a href="https://jobridge.info/support-transition/">事業紹介</a></li>
+          <li><a href="https://jobridge.info/#flow">ご利用の流れ</a></li>
+          <li><a href="https://jobridge.info/company/">会社について</a></li>
+          <li><a href="https://jobridge.info/access/">アクセス</a></li>
+        </ul>
+      </nav>
+      <p class="l-header__cta">
+        <a href="https://jobridge.info/contact/" class="c-header-cta-btn">お問い合わせ</a>
+      </p>
+    </div>
+  </header>
+
+  <!-- パンくずリスト -->
+  <div class="p-breadcrumb">
+    <ol class="l-container p-breadcrumb__list">
+      <li><a href="https://jobridge.info/">ホーム</a></li>
+      <li><span>Q&amp;A相談</span></li>
+    </ol>
+  </div>
+
+  <!-- メインコンテンツ領域 -->
+  <div class="l-content l-container">
+    <main class="l-mainContent" id="main_content">
+      <div class="chat-app">
+        <!-- チャット内ヘッダー -->
+        <header class="chat-header">
+          <div class="brand-logo">
+            <img src="{{ url_for('static', filename='images/job-logo.svg') }}" alt="ジョブリッジ">
+          </div>
+          <h1 class="chat-header-title">AIサポートチャット</h1>
+        </header>
+
+        <!-- チャット履歴エリア -->
+        <div class="chat-container" id="chatContainer">
+          <!-- 1. 常に最初に表示するAI初期メッセージ -->
+          <div class="chat-style-wrap chat-style-left">
+            <div class="chat-style-icon">
+              <div class="chat-style-icon-thumb">
+                <img src="{{ url_for('static', filename='images/ai-icon.webp') }}" alt="ジョブリッジ">
+              </div>
+              <span>ジョブリッジ</span>
+            </div>
+            <div class="chat-style-speech-bubble">
+              <p class="chat-style-speech-bubble-txt">こんにちは！ジョブリッジAIサポートです。利用方法や見学・体験など、気になることを気軽に聞いてくださいね。</p>
+            </div>
+          </div>
+
+          <!-- 2. 質問・回答を表示するエリア（Flask側から渡す場合） -->
+          {% if question %}
+          <div class="chat-style-wrap chat-style-right">
+            <div class="chat-style-icon">
+              <div class="chat-style-icon-thumb">
+                <img src="{{ url_for('static', filename='images/user-icon.webp') }}" alt="あなた">
+              </div>
+              <span>あなた</span>
+            </div>
+            <div class="chat-style-speech-bubble">
+              <p class="chat-style-speech-bubble-txt">{{ question }}</p>
+            </div>
+          </div>
+          {% endif %}
+
+          {% if answer %}
+          <div class="chat-style-wrap chat-style-left">
+            <div class="chat-style-icon">
+              <div class="chat-style-icon-thumb">
+                <img src="{{ url_for('static', filename='images/ai-icon.webp') }}" alt="ジョブリッジ">
+              </div>
+              <span>ジョブリッジ</span>
+            </div>
+            <div class="chat-style-speech-bubble">
+              <p class="chat-style-speech-bubble-txt">{{ answer }}</p>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- よくある質問チップ -->
+        <div class="quick-chips" id="quickChips">
+          <button type="button" class="chip-btn" data-question="見学や体験の申し込み方法を教えてください">見学・体験について</button>
+          <button type="button" class="chip-btn" data-question="どのような訓練や支援を受けられますか？">訓練・支援内容</button>
+          <button type="button" class="chip-btn" data-question="利用料金や対象となる条件を教えてください">対象・利用料金</button>
+          <button type="button" class="chip-btn" data-question="アクセスや開所時間を教えてください">アクセス・時間</button>
+        </div>
+
+        <!-- 下部入力エリア（まずは通常のPOST送信でも試せるようにしておく例） -->
+        <footer class="chat-footer">
+          <form class="chat-form" id="chatForm" method="post" action="">
+            <textarea id="userInput" name="question" rows="1" placeholder="質問を入力してください..."></textarea>
+            <button type="submit" class="chat-send-btn">送信</button>
+          </form>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- ジョブリッジ共通フッター -->
+  <footer class="l-footer">
+    <div class="l-footer__inner">
+      <div class="l-container w-footer">
+        <div class="footer-contact-wrap">
+          <p class="footer-contact-title">お問い合わせ・ご予約</p>
+          <div class="footer-tel-wrap">
+            <div class="footer-tel-num"><a href="tel:0120987967">0120-987-967</a></div>
+            <p class="footer-tel-hours">平日 9:00〜18:00</p>
+          </div>
+          <p>
+            <a href="https://jobridge.info/contact/" class="footer-form-link">✉ 入力フォームから予約</a>
+            <a href="https://lin.ee/NIABhKx" target="_blank" rel="noopener" class="footer-line-link">LINEでも見学・体験予約受付してます。</a>
+          </p>
+        </div>
+        <nav class="footer-nav-wrap" aria-label="フッターメニュー">
+          <ul class="footer-nav-list">
+            <li><a href="https://jobridge.info/">ホーム</a></li>
+            <li><a href="https://jobridge.info/support-transition/">事業紹介</a></li>
+            <li><a href="https://jobridge.info/#flow">ご利用の流れ</a></li>
+            <li><a href="https://jobridge.info/company/">会社について</a></li>
+            <li><a href="https://jobridge.info/access/">アクセス</a></li>
+            <li><a href="https://jobridge.info/contact/">お問い合わせ</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="l-footer__foot">
+        <div class="l-container">
+          <p class="copyright"><span lang="en">©</span> 株式会社ジョブリッジ</p>
+        </div>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>
