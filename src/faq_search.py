@@ -1,26 +1,32 @@
 import ollama
 import sqlite3
 from pathlib import Path
-import math
 import json
-
-# モデル名
-DEFAULT_MODEL = "embeddinggemma"
-# 類似度しきい値
-DEFAULT_THRESHOLD = 0.35
-# 該当なしメッセージ
-DEFAULT_MESSAGE = (
-    "ご質問に合う回答が見つかりませんでした。"
-    "お手数ですが、お電話またはLINEにてお問い合わせください。"
+import sys
+# プロジェクトルートに接続
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+# 設定を読み込む
+from config import (
+    SIMILARITY_THRESHOLD,   # 類似度しきい値
+    EMBEDDING_MODEL,        # OLLAMA ベクトル化専用のモデル
+    NO_MATCH_MESSAGE,       # しきい値未満だった場合のメッセージ
+    OLLAMA_KEEP_ALIVE,      # メモリの保持時間
 )
+# ベクトル演算を行うユーティリティクラス
+from src.vector_math import VectorMath
+#########################################
+# ベクトル化・検索クラス
+#########################################
 class FaqSearcher:
     # インスタンス生成時の初期化
     def __init__(
         self,
         db_path: Path,
-        model: str = DEFAULT_MODEL,
-        threshold: float = DEFAULT_THRESHOLD,
-        no_match_message: str = DEFAULT_MESSAGE,
+        model: str = EMBEDDING_MODEL,
+        threshold: float = SIMILARITY_THRESHOLD,
+        no_match_message: str = NO_MATCH_MESSAGE,
         load_on_init:bool = True,
     ) -> None:
         self.db_path = db_path
@@ -41,10 +47,10 @@ class FaqSearcher:
         return len(self._faq_items)
     
     #########################################
-    # AIに文章をベクトル化させる
+    # 文章をベクトル化する
     #########################################
     def get_embedding(self,text: str) -> list[float]:
-        res = ollama.embed(model=self.model, input=text, keep_alive="30m")
+        res = ollama.embed(model=self.model, input=text, keep_alive=OLLAMA_KEEP_ALIVE)
         return res["embeddings"][0]
     ##########################################
     # FAQテーブルを取得する
@@ -71,24 +77,6 @@ class FaqSearcher:
         finally:
             conn.close()
     ##########################################
-    # 質問と回答のベクトルの近さを測る
-    ##########################################
-    @staticmethod
-    def cosine_similarity_with_norm(
-        vec_a: list[float],
-        vec_b: list[float],
-        norm_b: float,
-    ) -> float:
-        # 2つのベクトルの内積（ 2つの配列を前から順番にペアにして掛け算し、全部合計する ）
-        dot = sum(a * b for a, b in zip(vec_a, vec_b))
-        # 質問のベクトルの長さ（ 各要素を2乗して足し、平方根をとる ）
-        norm_a = math.sqrt(sum(a * a for a in vec_a))
-        # ゼロの除算防止
-        if norm_a == 0.0 or norm_b == 0.0:
-            return 0.0
-        # ベクトルの向きの近さ
-        return dot / (norm_a * norm_b)
-    ##########################################
     # 類似度を計算し、最高スコアのものを選ぶ
     ##########################################
     def search(self,question: str,) -> tuple[int | None, str, float]:
@@ -100,7 +88,7 @@ class FaqSearcher:
         best_score: float = -1.0
         for faq_id, answer, faq_vec, norm_b in self._faq_items:
             # 質問と回答のベクトルの近さを測る
-            score = self.cosine_similarity_with_norm(q_vec, faq_vec, norm_b)
+            score = VectorMath.cosine_similarity_with_norm(q_vec, faq_vec, norm_b)
             # ベストスコアより大きければ、格納する
             if score > best_score:
                 best_score = score

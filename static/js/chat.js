@@ -37,7 +37,7 @@ function createBubbleFromTemplate(template, text) {
     return textEl;
 }
 // チャット履歴にユーザーからの質問を表示し「・・・」で回答を待つ
-function handleQuestion(rawQuestion) {
+async function handleQuestion(rawQuestion) {
     // 回答待ちなら、ここで終わり
     if (isSending) { return; }
     // 入力値の余分な空白を削除する
@@ -57,9 +57,37 @@ function handleQuestion(rawQuestion) {
     userInput.focus();
     // チャット履歴のスクロールを一番下まで移動する
     chatContainer.scrollTop = chatContainer.scrollHeight;
-    
-    //////////////////// 通信処理を追加する
-    
+    // 質問を送り、回答を受け取る
+    try {
+        // JSON形式で質問を送る
+        const response = await fetch("/api/chat",{
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ question: question})
+        });
+        // ステータスコードが成功レスポンス以外なら、エラーを発生させる
+        if (!response.ok) {
+            throw new Error(`HTTPエラー: ${response.status}`);
+        }
+        // 回答データをJSON形式からオブジェクトに変換する
+        const data = await response.json();
+        // 「・・・」から回答文に書き換える
+        aiTextEl.textContent = data.answer || "回答を取得できませんでした。";
+    // 通信失敗やサーバーエラー時の表示 
+    } catch (error) {
+        console.error("チャット通信エラー:", error);
+        aiTextEl.textContent = "通信中にエラーが発生しました。時間をおいて再度お試しください。";
+    // すべての処理が終了したら
+    } finally {
+        // 回答待ちフラグを「入力可能」に切り替える
+        isSending = false;
+        // ボタン操作を「有効」に切り替える
+        setInputDisabled(false);
+        // チャット履歴のスクロールを一番下まで移動する
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
     // 戻り値
     return aiTextEl;
 }

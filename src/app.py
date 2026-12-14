@@ -1,18 +1,24 @@
 from flask import Flask, jsonify, render_template, request
 from pathlib import Path
-# FAQ検索クラス
-from faq_search import FaqSearcher
-# プロジェクトルート
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+import sys
+# プロジェクトルートに接続
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+# 設定を読み込む
+from config import DB_PATH
+# 管理画面を読み込む
+from src.admin_routes import admin_bp
+# ベクトル化・検索クラス
+from src.faq_search import FaqSearcher
 # テンプレートフォルダまでのパス
 app = Flask(
     __name__,
-    template_folder=str(PROJECT_ROOT / "templates"),
-    static_folder=str(PROJECT_ROOT / "static"),
+    template_folder=str(ROOT_DIR / "templates"),
+    static_folder=str(ROOT_DIR / "static"),
 )
-# データベースのパス
-DB_NAME = "faq.db"
-DB_PATH = PROJECT_ROOT / DB_NAME
+# 管理画面を登録
+app.register_blueprint(admin_bp)
 
 ##########################################
 # 画面表示とメイン動作
@@ -38,7 +44,7 @@ def api_chat():
     # 空ならここで終わり 
     if not question:
         return jsonify({"error": "質問が入力されていません。"}), 400
-    # 
+    # 検索処理を実行
     try:
         # 類似度を計算し、最高スコアのものを選ぶ
         matched_id, answer, score = searcher.search(question)
@@ -48,7 +54,6 @@ def api_chat():
             "matched_id" : matched_id,
             "score": round(score, 4), 
         })
-    # 
     except Exception as e:
         #例外用
         print(f"[/api/chat] 検索エラー: {e}")

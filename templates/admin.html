@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>FAQ管理画面</title>
+</head>
+<body>
+  <h1>FAQ管理画面</h1>
+
+  <!-- 処理結果メッセージ -->
+  {% if message %}
+    <p><strong>{{ message }}</strong></p>
+  {% endif %}
+
+  <!-- AI要約・スコア判定の結果表示 -->
+  {% if summary_result %}
+    <section>
+      <h2>要約・スコア判定結果</h2>
+      <p><strong>生成された要約：</strong>{{ summary_result.summary }}</p>
+      <p><strong>類似度スコア：</strong>{{ "%.4f"|format(summary_result.score) }}</p>
+      <p><strong>判定：</strong>{{ "合格" if summary_result.passed else "基準未満" }}</p>
+      <p><strong>試行回数：</strong>{{ summary_result.attempts }}回</p>
+    </section>
+  {% endif %}
+
+  <!-- 登録・要約調整フォーム -->
+  <section>
+    <h2>FAQ登録・要約調整</h2>
+    <form method="post" action="/admin">
+      <!-- 編集中であれば対象IDを保持（新規なら空） -->
+      <input type="hidden" name="faq_id" value="{{ faq_id or '' }}">
+
+      {% if faq_id %}
+        <p>編集中ID：<strong>{{ faq_id }}</strong>（<a href="/admin">新規登録に戻す</a>）</p>
+      {% endif %}
+
+      <div>
+        <label for="question">質問（要約の軸・スコア確認用）</label><br>
+        <input
+          type="text"
+          id="question"
+          name="question"
+          value="{{ question or '' }}"
+          size="60"
+          placeholder="例：場所を教えて"
+        >
+      </div>
+
+      <div>
+        <label for="answer">回答</label><br>
+        <textarea
+          id="answer"
+          name="answer"
+          rows="4"
+          cols="60"
+          placeholder="質問に対する回答を入力してください"
+          required
+        >{{ answer or '' }}</textarea>
+      </div>
+
+      <div>
+        <label for="summary">要約（検索対象・手直し可能）</label><br>
+        <textarea
+          id="summary"
+          name="summary"
+          rows="3"
+          cols="60"
+          placeholder="AIで生成された要約や、調整したい要約文を入力してください"
+        >{{ summary or '' }}</textarea>
+      </div>
+
+      <button type="submit">保存・更新</button>
+    </form>
+  </section>
+
+  <!-- 登録済みFAQ一覧 -->
+  <section>
+    <h2>登録済みFAQ一覧</h2>
+    <table border="1" cellpadding="6" cellspacing="0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>要約（検索対象）</th>
+          <th>回答</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for faq in faqs %}
+          <tr>
+            <td>{{ faq["id"] }}</td>
+            <td>{{ faq["summary"] }}</td>
+            <td>{{ faq["answer"] }}</td>
+            <td><a href="/admin?edit_id={{ faq['id'] }}">編集</a></td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="4">登録されているFAQはありません。</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</body>
+</html>

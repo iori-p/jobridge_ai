@@ -17,7 +17,7 @@ for p in (SRC_DIR, SCRIPTS_DIR):
         sys.path.insert(0, str(p))
 
 from faq_search import DEFAULT_THRESHOLD, FaqSearcher
-from save_embeddings import FaqEmbeddingBuilder
+from embedding_builder import FaqEmbeddingBuilder
 
 
 #########################################
